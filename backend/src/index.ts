@@ -1,12 +1,11 @@
 import { Hono } from "hono";
+import { compress } from "hono/compress";
 import { cors } from "hono/cors";
+import { logger } from "hono/logger";
 
 const app = new Hono();
 
-app.use("/*", async (c, next) => {
-  console.log(c.req.path, c.req.method);
-  await next();
-});
+app.use("/*", logger());
 
 app.use(
   "/*",
@@ -22,6 +21,9 @@ app.use(
     // credentials:false
   }),
 );
+
+// to use compression for all routes
+app.use("/*", compress());
 
 // handling CORS manually
 // app.use("/*", async (c, next) => {
@@ -58,15 +60,15 @@ app.get("/", (c) => {
 app.get("/options", async (c) => {
   try {
     if (c.req.method === "OPTIONS") {
-      return c.body(null,204)
+      return c.body(null, 204);
     }
 
-  throw new Error("Something went wrong")
+    throw new Error("Something went wrong");
   } catch (error) {
-    console.log(error)
-    return c.json({msg:"Something went wrong"},400)
+    console.log(error);
+    return c.json({ msg: "Something went wrong" }, 400);
   }
-})
+});
 
 // Headers - application/x-www-form-urlencoded
 app.post("/urlencoded", async (c) => {
@@ -93,6 +95,28 @@ app.post("/", async (c) => {
   const body = await c.req.json();
   console.log(body);
   return c.text("Received", 200);
+});
+
+// the raw data is 4394.53 KB
+// After compressing 13 KB
+app.get("/rawdata", async (c) => {
+  const word = "The quick brown fox jumps over the lazy dog. ";
+
+  const repeatedString = word.repeat(100000);
+
+  const rawSizeBytes = Buffer.byteLength(repeatedString, "utf-8");
+  const sizeInKB = (rawSizeBytes / 1024).toFixed(2);
+
+  console.log(`Sending Raw response of ${sizeInKB}KB`);
+  return c.text(repeatedString);
+});
+
+app.get("/caching", async (c) => {
+  try {
+    
+  } catch (error) {
+    console.log(error);
+  }
 });
 
 export default app;

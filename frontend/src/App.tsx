@@ -1,4 +1,5 @@
 import { Button } from "./Button";
+import { Encoding } from "./components/Encoding";
 import { UrlEncoded } from "./components/UrlEncoded";
 
 export default function App() {
@@ -42,9 +43,9 @@ export default function App() {
         <hr className="my-2" />
         <div>
           <div className="text-lg font-medium underline">Headers</div>
-          <div className="w-full">
-            <UrlEncoded />
-          </div>
+          <UrlEncoded />
+          <hr className="my-2" />
+          <Encoding />
         </div>
       </div>
     </>

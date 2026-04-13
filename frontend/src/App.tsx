@@ -1,4 +1,5 @@
 import { Button } from "./Button";
+import { Caching } from "./components/Caching";
 import { Encoding } from "./components/Encoding";
 import { UrlEncoded } from "./components/UrlEncoded";
 
@@ -46,6 +47,8 @@ export default function App() {
           <UrlEncoded />
           <hr className="my-2" />
           <Encoding />
+          <hr className="my-2" />
+          <Caching />
         </div>
       </div>
     </>

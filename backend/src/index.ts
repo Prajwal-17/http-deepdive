@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { compress } from "hono/compress";
 import { cors } from "hono/cors";
+import { etag } from "hono/etag";
 import { logger } from "hono/logger";
 
 const app = new Hono();
@@ -15,6 +16,7 @@ app.use(
     allowHeaders: [
       "Content-Type",
       "Authorization",
+      "Cache-Control",
       "X-Custom-Header",
       "Upgrade-Insecure-Requests",
     ],
@@ -24,6 +26,9 @@ app.use(
 
 // to use compression for all routes
 app.use("/*", compress());
+
+// etag middleware by honojs
+app.use("/etag/*", etag());
 
 // handling CORS manually
 // app.use("/*", async (c, next) => {
@@ -111,9 +116,36 @@ app.get("/rawdata", async (c) => {
   return c.text(repeatedString);
 });
 
+// browswer caches for 30 seconds
 app.get("/caching", async (c) => {
   try {
-    
+    const now = new Date().toISOString();
+    // const now = "2026-04-12T18:57:21.283Z";
+
+    c.res.headers.set("Cache-Control", "public, max-age=30");
+
+    return c.json({
+      message: "Cached for 10 seconds",
+      serverTime: now,
+    });
+  } catch (error) {
+    console.log(error);
+  }
+});
+
+app.get("/etag", async (c) => {
+  try {
+    const now = new Date().toISOString();
+    // const now = "2026-04-13T08:12:48.613Z"; // for same etag
+
+    // to log the etag header in console
+    c.header("Access-Control-Expose-Headers", "ETag");
+    c.header("Cache-Control", "no-cache");
+
+    return c.json({
+      message: "Cached using etag",
+      serverTime: now,
+    });
   } catch (error) {
     console.log(error);
   }
